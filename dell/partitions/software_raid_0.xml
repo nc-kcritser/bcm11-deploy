@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<diskSetup>
+<device>
+<blockdev>/dev/sda</blockdev>
+<partition id="a1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<device>
+<blockdev>/dev/sdb</blockdev>
+<partition id="b1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<raid id="r1">
+<member>a1</member>
+<member>b1</member>
+<level>0</level>
+<swap></swap>
+</raid>
+<raid id="r2">
+<member>a2</member>
+<member>b2</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/boot</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+<raid id="r3">
+<member>a3</member>
+<member>b3</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/var</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+<raid id="r4">
+<member>a4</member>
+<member>b4</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+</diskSetup>

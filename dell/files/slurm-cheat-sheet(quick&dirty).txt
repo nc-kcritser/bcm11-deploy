@@ -1,0 +1,47 @@
+Nodes:
+
+# Show all nodes and queues they belong to:
+sinfo
+
+# Get specific info about one node:
+scontrol show node compute1
+
+# Get info about all nodes
+scontrol show nodes
+
+# Drain node (Take it out of service):
+scontrol update NodeName=compute1 State=DRAIN
+
+# UnDrain node (Put it in service):
+scontrol update NodeName=compute1 State=RESUME
+
+Queue:
+
+# Show all jobs:
+squeue -a
+
+# List detailed information for a job:
+scontrol show jobid -dd <jobid>
+
+# Hold a particular job:
+scontrol hold <jobid>
+
+# To resume a particular job:
+scontrol resume <jobid>
+
+# Cancel a job:
+scancel <jobid>
+
+# Recover from node being stuck in drained state.
+# Sometimes, simply resuming a node does not actually work.
+# In that case, specifically down the node first, then resume the node.
+
+scontrol update NodeName=compute1 State=DOWN Reason=Bad state
+
+scontrol update NodeName=compute1 State=RESUME
+
+# Following those commands, the node should now be idle.
+# You can also run that command in a loop against multiple nodes:
+for i in compute{001..160}; do scontrol update NodeName=$i State=DOWN reason=Badstate; done
+
+for i in compute{001..160}; do scontrol update NodeName=$i State=RESUME; done

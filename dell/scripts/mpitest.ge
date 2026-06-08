@@ -1,0 +1,18 @@
+#!/bin/bash
+#
+#$ -cwd
+##$ -j y
+#$ -S /bin/bash
+#$ -N mpitest
+#$ -pe openmpi 1
+#$ -o GE.mpitest.$JOB_ID.out
+#$ -e GE.mpitest.$JOB_ID.err
+#
+# Use modules to setup the runtime environment
+#
+. /etc/profile.d/modules.sh
+module load openmpi/gcc/64/1.10.7
+#
+# Execute the run
+#
+mpirun -np $NSLOTS ./mpitest

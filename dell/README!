@@ -1,0 +1,196 @@
+Dell HPC Delivery — BCM 11.x Install Package  v1.3.0
+=====================================================
+
+Interactive, prompt-driven deployment tooling for NVIDIA Base Command Manager (BCM) 11.x
+HPC clusters on Dell PowerEdge hardware. Supports RHEL/Rocky 9 and Ubuntu 22.04+.
+Replaces the legacy menu-driven BCM 10.x install scripts.
+
+KEY CHANGES FROM BCM 10.x
+--------------------------
+- No interactive menu — each section prompts individually; skip or re-run any section
+- Full Ubuntu 22.04+ support alongside RHEL/Rocky 9
+- Workload manager setup uses: cm-wlm-setup (replaces wlm-setup)
+- cmfirstboot path: /usr/libexec/cm/cmfirstboot
+- Local OS repo (Section 3) runs BEFORE DOCA-OFED so BCM ISO packagegroups are available
+- GPU workflow: CUDA installed once into dell-default-gpu-image (Section 7) BEFORE node
+  categories (Section 8); GPU category images clone from that CUDA-preloaded base
+- CUDA always uses open drivers: nvidia-open, cuda-dcgm, cuda-drivers-fabricmanager
+- GPU benchmark scripts deploy to /cm/shared/apps/nvidia/benchmarks/ (not /home/hpl)
+- Apptainer installed on head node and into the GPU base image (Section 7)
+- sshd hardening uses post-quantum KEX, AEAD-only ciphers, RHEL crypto-policy alignment
+- iDRAC RACADM commands use integer boolean values (0/1) for iDRAC9 + iDRAC10 compat
+- Sections 11-15 default to No (optional/hardening — run explicitly)
+
+REQUIREMENTS
+------------
+- BCM 11.x installed and cmfirstboot complete on the head node
+- Root access on the head node
+- Internet connectivity (for repo-live/ component downloads; most runs offline)
+- BCM ISO available locally for Section 3 (Local OS Repository)
+
+USAGE
+-----
+1. Copy this directory to /root/ on the head node after cmfirstboot completes:
+     scp -r dell_bright_11x_install/ root@<head-node>:/root/
+
+2. Run the deployment script:
+     bash /root/dell_bright_11x_install/dell_bright_deployment.sh
+
+3. Run cleanup when done:
+     bash /root/dell_bright_11x_install/dell/scripts/cleanup.sh
+
+The script prompts before each section. You may run all sections in sequence or
+skip any section and re-run it independently later.
+
+SECTION ORDER (as executed in main())
+--------------------------------------
+1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12 -> 13 -> 14 -> 15
+
+NOTE: Section 7 (GPU base image) must run before Section 8 (node categories) so GPU
+category images clone from a CUDA + Apptainer preloaded base image.
+
+SECTION OVERVIEW
+----------------
+ 1  Initial Setup          Clone dell-default-image; install base packages
+ 2  Dell iDRACTools        Install racadm + ipmitool; version-check against Dell CDN
+ 3  Local OS Repository    Mount BCM ISO as local DNF/APT repo (default: Yes)
+ 4  DOCA-OFED              Install Mellanox DOCA-OFED IB drivers
+ 5  Create Users           Create dell group, hpl user; populate /home/hpl with scripts
+ 6  HPC-X                  Install NVIDIA HPC-X MPI stack to /cm/shared/apps/mellanox/
+ 7  GPU Base Image         Clone dell-default-gpu-image; install CUDA (nvidia-open),
+                           cuda-dcgm, cuda-drivers-fabricmanager, Apptainer
+ 8  Node Categories        Create compute, login, storage, GPU categories and images
+ 9  Intel OneAPI           Install Intel oneAPI HPC toolkit; create Lmod modulefile
+10  CUDA Head Node         Install CUDA toolkit on head node; GPU benchmark scaffold
+                           in /cm/shared/apps/nvidia/benchmarks/
+11  Slurm                  Install Slurm via cm-wlm-setup           (default: No)
+12  Network Configuration  Configure mgmt, BMC, IB, HSE networks    (default: No)
+13  Configure iDRAC        Configure head node iDRAC via RACADM     (default: No)
+14  fail2ban               SSH brute-force protection                (default: No)
+15  Secure sshd            Harden sshd_config: key-only auth,       (default: No)
+                           post-quantum KEX, AEAD ciphers
+
+UTILITY SCRIPTS
+---------------
+cleanup.sh                       Post-install cleanup (remove Dell mgmt IP)
+check_headnode.sh                Pre-flight checks before deployment
+configure_nodes.sh               Add and configure compute nodes in cmsh
+configure_node_ips.sh            Set node IP assignments
+firmware_update.sh               Run firmware updates via iDRAC/SUM
+cpld_update.sh                   Run CPLD firmware updates
+download_firmware.sh             Download firmware from Dell CDN
+import_ib_macs.sh                Import InfiniBand MACs into BCM
+net_fs_test.sh                   Network filesystem throughput test
+ping_sweep.sh                    Ping sweep across node range
+get_switch_firmware_inventory.sh Query switch firmware versions
+get_switch_running_config.sh     Dump switch running configuration
+f1_error_prompt.sh               Suppress F1 boot error prompt via RACADM
+PsbCheck_5.sh                    Platform Secure Boot check
+secure_sshd.sh                   Standalone sshd hardening (also Section 15)
+slurm-install.sh                 Standalone Slurm install
+slurm-configure.sh               Standalone Slurm queue/partition configuration
+configure_fattree_sm.sh          InfiniBand fat-tree subnet manager configuration
+configure_lustre_clients.sh      Lustre client mount setup on compute nodes
+create_shared_benchmark_file.sh  Create shared HPL input file on parallel filesystem
+create_tsr.sh                    Generate Dell TSR (Tech Support Report) bundle
+
+BIOS / HARDWARE SCRIPTS
+-----------------------
+hpc_bios_settings.sh              Intel HPC BIOS tuning via RACADM
+amd_hpc_bios_settings_step1-4.sh  AMD HPC BIOS tuning (multi-step; reboot between)
+amd_hpc_bios_settings_zen4.sh     AMD Zen4-specific BIOS tuning
+gpu_a100_settings.sh              A100/H100 persistence mode and ECC settings
+gpu_node_check.sh                 GPU node health check
+
+RACADM UTILITIES
+----------------
+racadm_configure_idrac.sh              Configure iDRAC full settings
+racadm_configure_idrac_ip_only.sh      Configure iDRAC network IP only
+racadm_configure_idrac_shared_LOM.sh   Configure iDRAC shared LOM mode
+racadm_configure_boot_order.sh         Set UEFI boot order
+racadm_configure_amd_procs.sh          Configure AMD processor settings
+racadm_configure_raid.sh               Configure RAID controller
+racadm_clear_jobqueue.sh               Clear iDRAC job queue
+racadm_enable_default_idrac_pass.sh    Re-enable default iDRAC password
+racadm_enable_correctable_error_logging.sh  Enable correctable memory error logging
+racadm_get_ServiceTag.sh               Query system Service Tag
+racadm_get_bios_version.sh             Query BIOS version
+racadm_get_boot_mode.sh                Query UEFI/BIOS boot mode
+racadm_get_cpld_version.sh             Query CPLD firmware version
+racadm_get_firmware_versions.sh        Query all firmware component versions
+racadm_get_hbmmode.sh                  Query HBM mode (A100/H100)
+racadm_get_hyperthreading.sh           Query hyperthreading state
+racadm_get_idrac_device.sh             Query iDRAC device information
+racadm_get_idrac_version.sh            Query iDRAC firmware version
+racadm_get_LED_status.sh               Query chassis ID LED state
+racadm_get_nvme_disk_path.sh           Query NVMe disk path assignments
+racadm_get_status.sh                   Query overall system health status
+racadm_get_subnumacluster.sh           Query Sub-NUMA Clustering state
+racadm_get_uefi_boot_sequence.sh       Query UEFI boot sequence
+racadm_set_led_blink.sh                Enable/disable chassis ID LED blink
+racadm_set_password.sh                 Set iDRAC root password
+racadm_set_vlanid.sh                   Set iDRAC VLAN ID
+
+HPL / MPI BENCHMARK SCRIPTS (copied to /home/hpl/ by Section 5)
+----------------------------------------------------------------
+single.sh                    Intel single-node HPL runner
+single-amd-no-rankfile.sh    AMD single-node HPL (no rankfile)
+single-amd-zen4.sh           AMD Zen4 single-node HPL runner
+runhpl.sh                    Full-cluster HPL runner  [→ full/]
+execute_alltoall.sh          MPI alltoall test         [→ alltoall/]
+execute_bibw.sh              IB bi-directional bandwidth test
+execute_stream.sh            STREAM memory bandwidth test runner
+bibw.sh                      Single BIBW measurement
+evaluate_bibw.sh / evaluate_bibw_alt.sh  Parse BIBW results
+evaluate_hpl_singles.sh / evaluate_hpl_pairs.sh  Evaluate HPL results
+evaluate_hpl_singles_zen4.sh / evaluate_hpl_singles_zen5.sh  AMD Zen4/5 HPL results
+evaluate_stream.sh           Evaluate STREAM results
+hpl_calculate_N.sh / hpl_calculate_N.py  HPL problem size calculator
+hpl_pxq.sh                   HPL process grid (PxQ) calculator
+hpl_efficiency_calc.sh       HPL efficiency percentage calculator
+hpl_theoretical_peak_calc.sh Theoretical peak FLOP/s calculator
+run_pairs.sh                 Run BIBW pairs across all nodes
+mpitest.slurm / .ge / .pbs / .torque  MPI hello-world job scripts
+
+GPU BENCHMARK SCRIPTS (deployed to /cm/shared/apps/nvidia/benchmarks/ by Section 10)
+--------------------------------------------------------------------------------------
+nvidia_single.sh                  Single GPU HPL via Apptainer
+run_nvidia_gpu_single_hpl.sh      GPU HPL benchmark launcher
+run_nvidia_gpu_nccl_single.sh     NCCL all-reduce test
+run_nvidia_gpu_stream.sh          GPU STREAM benchmark
+run_all_nvidia_benchmarks.sh      Full GPU benchmark suite
+evaluate_nvidia_gpu_hpl_singles.sh  Parse GPU HPL results
+evaluate_nvidia_gpu_nccl.sh       Parse NCCL results
+evaluate_nvidia_gpu_stream.sh     Parse GPU STREAM results
+gpu_calculate_N.sh / gpu_calculate_N.py  GPU HPL problem size calculator
+
+DIRECTORY LAYOUT
+----------------
+dell/
+├── scripts/               All deployment and utility scripts
+├── repo/                  Offline RPM/DEB bundle (ships with tarball)
+│   ├── EL9/x86_64/        RHEL/Rocky 9 RPMs
+│   ├── ubuntu/amd64/      Ubuntu 22.04+ DEBs
+│   └── common/            OS-agnostic: HPL binaries, AMD tarballs
+│       └── amd/zen4/      AMD Zen4 HPL + STREAM tarballs
+├── repo-live/             Downloaded/updated components (populated at deploy time)
+│   └── common/            iDRACTools, HPC-X, Intel oneAPI, ixgbe
+├── partitions/            BCM disk partition XML templates
+├── files/                 Miscellaneous support files
+│   ├── hplfiles/          HPL.dat (single) and HPL.dat_full (cluster run)
+│   ├── amd/zen4/          AMD Zen4 HPL input, eval, and STREAM helper scripts
+│   ├── sampledat/         GPU HPL sample .dat files (HPL-A30, HPL-L40S variants)
+│   ├── EL9/               RHEL/Rocky 9 configuration files
+│   └── mpitest.c / Running_benchmarks.txt / mpihello_commands / slurm-sbatch-examples.txt
+└── Bright_install_tips    Field notes from prior deployments
+
+LOGS
+----
+Deployment log: /var/log/dell_deploy/deploy_<TIMESTAMP>.log
+
+REFERENCES
+----------
+- ~/kb/wiki/bcm-installation.md      BCM 11 install reference
+- ~/kb/wiki/hpc-field-notes.md       Operational gotchas and field notes
+- ~/kb/wiki/bcm-gpu-setup.md         CUDA package names and BCM GPU workflow
+- ~/kb/wiki/idrac-racadm.md          iDRAC9/10 RACADM command reference

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<diskSetup>
+<device>
+<blockdev>/dev/sda</blockdev>
+<partition id="a1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="a4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<device>
+<blockdev>/dev/sdb</blockdev>
+<partition id="b1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="b4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<blockdev>/dev/sdc</blockdev>
+<partition id="c1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="c2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="c3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="c4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<blockdev>/dev/sdd</blockdev>
+<partition id="d1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="d2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="d3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="d4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<blockdev>/dev/sde</blockdev>
+<partition id="e1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="e2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="e3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="e4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<blockdev>/dev/sdf</blockdev>
+<partition id="f1">
+<size>4G</size>
+<type>linux raid</type>
+</partition>
+<partition id="f2">
+<size>1G</size>
+<type>linux raid</type>
+</partition>
+<partition id="f3">
+<size>25G</size>
+<type>linux raid</type>
+</partition>
+<partition id="f4">
+<size>max</size>
+<type>linux raid</type>
+</partition>
+</device>
+<raid id="r1">
+<member>a1</member>
+<member>b1</member>
+<member>c1</member>
+<member>d1</member>
+<member>e1</member>
+<member>f1</member>
+<level>0</level>
+<swap></swap>
+</raid>
+<raid id="r2">
+<member>a2</member>
+<member>b2</member>
+<member>c2</member>
+<member>d2</member>
+<member>e2</member>
+<member>f2</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/boot</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+<raid id="r3">
+<member>a3</member>
+<member>b3</member>
+<member>c3</member>
+<member>d3</member>
+<member>e3</member>
+<member>f3</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/var</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+<raid id="r4">
+<member>a4</member>
+<member>b4</member>
+<member>c4</member>
+<member>d4</member>
+<member>e4</member>
+<member>f4</member>
+<level>0</level>
+<filesystem>ext4</filesystem>
+<mountPoint>/</mountPoint>
+<mountOptions>defaults,noatime,nodiratime</mountOptions>
+</raid>
+</diskSetup>

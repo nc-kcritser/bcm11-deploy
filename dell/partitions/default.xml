@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<diskSetup>
+  <device>
+    <blockdev>/dev/sda</blockdev>
+    <blockdev>/dev/hda</blockdev>
+    <blockdev>/dev/vda</blockdev>
+    <blockdev>/dev/xvda</blockdev>
+    <blockdev>/dev/cciss/c0d0</blockdev>
+    <blockdev mode="cloud">/dev/sdb</blockdev>
+    <blockdev mode="cloud">/dev/hdb</blockdev>
+    <blockdev mode="cloud">/dev/vdb</blockdev>
+    <blockdev mode="cloud">/dev/xvdb</blockdev>
+    <blockdev mode="cloud">/dev/xvdf</blockdev>
+    <partition id="a1">
+      <size>20G</size>
+      <type>linux</type>
+      <filesystem>xfs</filesystem>
+      <mountPoint>/</mountPoint>
+      <mountOptions>defaults,noatime,nodiratime</mountOptions>
+    </partition>
+    <partition id="a2">
+      <size>6G</size>
+      <type>linux</type>
+      <filesystem>xfs</filesystem>
+      <mountPoint>/var</mountPoint>
+      <mountOptions>defaults,noatime,nodiratime</mountOptions>
+    </partition>
+    <partition id="a3">
+      <size>2G</size>
+      <type>linux</type>
+      <filesystem>xfs</filesystem>
+      <mountPoint>/tmp</mountPoint>
+      <mountOptions>defaults,noatime,nodiratime,nosuid,nodev</mountOptions>
+    </partition>
+    <partition id="a4">
+      <size>12G</size>
+      <type>linux swap</type>
+    </partition>
+    <partition id="a5">
+      <size>max</size>
+      <type>linux</type>
+      <filesystem>xfs</filesystem>
+      <mountPoint>/local</mountPoint>
+      <mountOptions>defaults,noatime,nodiratime</mountOptions>
+    </partition>
+  </device>
+</diskSetup>

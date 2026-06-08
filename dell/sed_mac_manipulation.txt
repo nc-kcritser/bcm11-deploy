@@ -1,0 +1,5 @@
+# Use this line if you want/need to remove the colons from the MAC addresses.
+sed -i 's/://g' macs.txt
+
+# Use this line if you want/need to insert the colons to the MAC addresses.
+sed -i 's!\-!!g;s!\.!!g;s!\(..\)!\1:!g;s!:$!!' macs.txt

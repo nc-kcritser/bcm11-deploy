@@ -1,0 +1,29 @@
+Author: Aaron Carr - aaron.carr@dell.com
+
+
+Usage:
+Go to https://catalog.ngc.nvidia.com/orgs/nvidia/containers/hpc-benchmarks
+
+Click the "Get Container" button.
+
+Copy ONLY the last part: Example hpc-benchmarks:24.09
+
+Paste that into the benchmark_container= in create_shared_benchmark_file.sh
+
+Once you have run create_shared_benchmark_file.sh, you will have a sif file which the GPU nodes can use to execute hpl and stream.
+
+The scripts for running hpl and stream should use the latest file in the directory, if there are multiple sif files.
+
+nodelist needs to be correctly populated.  That is the file that the evaluation scripts use to get log data.
+
+
+###########################################################################
+The L40S and A30 dat files are EXPERIMENTAL.
+
+I have used the HPL-L40S-4GPUs.dat file on R760xas. It is possible that it could be further modified to get better performance.  I didn't spend a lot of time on it.
+
+I have used the HPL-A30-2GPUs.dat file on R750s. 
+
+Aside from those two files, none of the others have been modified or tested.  Problem sizes will definitely have to be adjusted.
+
+NOTE: Neither the L40S, nor the A30 have enough memory to run the Nvidia CUDA stream tests.

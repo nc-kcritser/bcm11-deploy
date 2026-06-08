@@ -1,0 +1,16 @@
+#!/bin/bash
+#
+#$ -N mpitest
+#PBS -q default
+#PBS -l nodes=2:ppn=1
+#PBS -o Torque.mpitest.$PBS_JOBID.out
+#PBS -e Torque.mpitest.$PBS_JOBID.err
+#
+# Use modules to setup the runtime environment
+#
+. /etc/profile.d/modules.sh
+module load openmpi/gcc/64/1.10.7
+#
+# Execute the run
+#
+mpirun ./mpitest

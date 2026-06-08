@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<diskSetup>
+  <device>
+    <blockdev>/dev/sda</blockdev>
+    <blockdev>/dev/hda</blockdev>
+    <blockdev>/dev/vda</blockdev>
+    <blockdev>/dev/xvda</blockdev>
+    <partition id="a1">
+      <size>16G</size>
+      <type>linux swap</type>
+    </partition>
+    <partition id="a2">
+      <size>max</size>
+      <type>linux</type>
+      <filesystem>xfs</filesystem>
+      <mountPoint>/</mountPoint>
+      <mountOptions>defaults,noatime,nodiratime</mountOptions>
+    </partition>
+  </device>
+</diskSetup>

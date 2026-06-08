@@ -1,0 +1,61 @@
+# For osu_bibw and osu_alltoall, you should be the hpl user
+su - hpl
+
+# For osu_bibw and osu_alltoall, you need to be sure that .bashrc is configured so that hpcx will be the default mpi
+source ~/hpcx-v2.17.1-gcc-mlnx_ofed-redhat9-cuda12-x86_64/hpcx-init.sh
+hpcx_load
+
+# Once you've su to the hpl user, typing "which mpirun" should return a path from hpcx
+
+# Run osu_bibw
+# find your osu_bibw
+find . -name osu_bibw
+
+# should look something like this:
+~/hpcx-v2.17.1-gcc-mlnx_ofed-redhat9-cuda12-x86_64/ompi/tests/osu-micro-benchmarks-7.2/osu_bibw
+
+To check one node:
+mpirun -np 2 -H master,c001 ~/hpcx-v2.17.1-gcc-mlnx_ofed-redhat9-cuda12-x86_64/ompi/tests/osu-micro-benchmarks-7.2/osu_bibw
+
+# Master might not work.  You can use a different one as a base node:
+mpirun -np 2 -H c001,c002 ~/hpcx-v2.17.1-gcc-mlnx_ofed-redhat9-cuda12-x86_64/ompi/tests/osu-micro-benchmarks-7.2/osu_bibw
+
+# To run a bunch of nodes:
+for i in c{001..064}
+do
+mpirun -np 2 -H master,$i ~/hpcx-v2.17.1-gcc-mlnx_ofed-redhat9-cuda12-x86_64/ompi/tests/osu-micro-benchmarks-7.2/osu_bibw|tee ~/bibw/$i.log
+done
+
+# Obviously, if you have different node types/names, you'll have to run the loop several times to test all of the nodes 
+
+# Again, sometimes you can't use master as a base node.  Not sure if that's because it's running OpenSM or some other weird reason.  Still, you can just switch the base node and change your loop by one.  Make sure after that, you also capture the one you used as a base node, by putting in a new base node and logging the original one.
+
+# Run osu_alltoall
+Create a file called nodelist in /home/hpl containing all hosts you wish to take part in the test (For alltoall, it can be all non head nodes).
+
+# Execute the all_to_all script
+cd /home/hpl
+./execute_alltoall.sh
+
+# Run stream memory benchmark
+# Still as the hpl user
+pdsh -g compute /home/hpl/stream/node.sh
+
+# High Performance Linpack single node:
+# For intel nodes, use OneApi, either 2023 or 2024.
+# Be sure to update the path for xhpl in the script /home/hpl/single.sh if using 2024 (2023 is default now)
+# As root, run the script (because in the script, it sus to the hpl user, so if you try to run it as hpl, it will just hang)
+pdsh -g compute /home/hpl/single.sh
+
+
+# For AMD nodes, some things are different.
+# If the nodes are Zen3, the same stream test shown above works.
+# Zen3 HPL single is shown below:
+pdsh -g compute /home/hpl/single-amd.sh
+
+## For AMD Zen4 nodes, both stream and linpack are different.
+# Stream
+pdsh -g compute /home/hpl/amd-zen-stream-2022_11/node.sh
+
+# Linpack
+pdsh -g compute /home/hpl/single-amd-zen4.sh

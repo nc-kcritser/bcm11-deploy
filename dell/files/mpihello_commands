@@ -1,0 +1,18 @@
+# For SLURM
+# Edit mpitest.slurm for --nodes=
+sbatch mpitest.slurm
+
+
+# For SGE
+# Edit mpitest.ge for -pe openmpi
+qsub -pe openmpi 1 mpitest.ge
+
+
+# For PBS
+# Edit mpitest.pbs for PBS -l nodes=1:ppn=1
+qsub mpitest.pbs
+
+
+# For Torque
+# Edit mpitest.torque for PBS -l nodes=1:ppn=1
+qsub mpitest.torque

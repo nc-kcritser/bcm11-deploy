@@ -1,0 +1,19 @@
+#!/bin/bash
+#
+# request the queue
+#PBS -q workq 
+# declare a name for this job
+#PBS -N mpitest
+# request number of nodes
+#PBS -l nodes=2:ppn=1
+##PBS -o PBS.mpitest.$JOB_ID.out
+##PBS -e PBS.mpitest.$JOB_ID.err
+#
+# Use modules to setup the runtime environment
+#
+. /etc/profile.d/modules.sh
+module load openmpi/gcc/64/1.10.7
+#
+# Execute the run
+#
+mpirun ./mpitest 1> PBS.mpitest.$PBS_JOBID.out 2> PBS.mpitest.$PBS_JOBID.err

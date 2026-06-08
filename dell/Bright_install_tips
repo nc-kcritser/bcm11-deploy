@@ -1,0 +1,181 @@
+Adding kernel parameters (EXAMPLE: the following adds the parameter that will prevent the naming of interfaces by bus order en0X and name them by classic ethX)
+cmsh -c "softwareimage use default-image; append kernelparameters \" net.ifnames=0 \"; commit"
+
+Adding a node (EXAMPLE: the following adds the parameter  will add a node with hostname compute007 with a base IP address 10.141.0.7
+cmsh -c "device add physicalnode compute007 10.141.0.7 ; commit"
+
+The following will clone an image (EXAMPLE: The following clones the default-image and creates a compute image)
+cmsh -c "softwareimage clone default-image compute; commit"
+
+The following will clone a category (EXAMPLE: The following clones the default category and creates a compute category)
+cmsh -c "category clone default compute; commit"
+
+The following will assign an image to the category (EXAMPLE: The following will assign a the image compute to be used by the category compute)
+cmsh -c "category set compute softwareimage compute; category commit"
+
+The following will set compute nodes to a category (EXAMPLE: The following will change the category on nodes compute001 through compute006 to compute that was created in the following example)
+cmsh -c "device foreach -n compute001..compute006 (set category compute ; commit)"
+
+# The following will configure where a node is located.
+cmsh -c "device;use node001;set rack 1;set deviceposition 1;set deviceheight 1;commit"
+
+# The following will configure the switch port that a node is on.
+cmsh -c "device;use node001;set ethernetswitch switch01:1;commit"
+
+# Here is an example of configuring an M1000e Blade Chassis (which includes an MXL switch)
+cmsh -c "device add chassis CMC1;commit"
+
+cmsh -c "device add ethernetswitch Force10MXL;commit"
+
+cmsh -c "device use Force10MXL;set ip 172.16.1.21;set network internalnet;commit"
+
+cmsh -c "device use CMC1;set ip 172.16.2.21;set network dracnet;commit"
+
+cmsh -c "device use CMC1;set rack 1;set deviceposition 10;set deviceheight 10;commit"
+
+cmsh -c "device use CMC1;append members node001..node016 Force10MXL;commit"
+
+cmsh -c "device use node001;set ethernetswitch force10mxl:1;commit"
+cmsh -c "device use node002;set ethernetswitch force10mxl:2;commit"
+cmsh -c "device use node003;set ethernetswitch force10mxl:3;commit"
+cmsh -c "device use node004;set ethernetswitch force10mxl:4;commit"
+cmsh -c "device use node005;set ethernetswitch force10mxl:5;commit"
+cmsh -c "device use node006;set ethernetswitch force10mxl:6;commit"
+cmsh -c "device use node007;set ethernetswitch force10mxl:7;commit"
+cmsh -c "device use node008;set ethernetswitch force10mxl:8;commit"
+cmsh -c "device use node009;set ethernetswitch force10mxl:9;commit"
+cmsh -c "device use node010;set ethernetswitch force10mxl:10;commit"
+cmsh -c "device use node011;set ethernetswitch force10mxl:11;commit"
+cmsh -c "device use node012;set ethernetswitch force10mxl:12;commit"
+cmsh -c "device use node013;set ethernetswitch force10mxl:13;commit"
+cmsh -c "device use node014;set ethernetswitch force10mxl:14;commit"
+cmsh -c "device use node015;set ethernetswitch force10mxl:15;commit"
+cmsh -c "device use node016;set ethernetswitch force10mxl:16;commit"
+
+The following will remove an interface (EXAMPLE: The following will remove the IB interface from compute001 through compute006)
+cmsh -c "device foreach -n compute001..compute006 (interfaces; remove ib0 ; commit )"
+
+#The following will add a network (EXAMPLE: The following will add a network called failovernet and set the base address 10.151.0.0 with a domain name of failover.cluster)
+cmsh -c "network; add failovernet ; set baseaddress 10.151.0.0; set domainname failover.cluster ; commit"
+
+#The following will add an alias (EXAMPLE: The following will add an alias eth0:failover with an ip of 10.151.0.1 assigning it to the failovernet and set it active)
+cmsh -c "device interfaces master; add alias eth0:failover ;set ip 10.151.0.1;set network failovernet; set startif active ; commit"
+
+#The following will assign a predefined disk layout to a category (EXAMPLE: The following will assign the predefined disk layout compute00X.xml to the category compute)
+cmsh -c "category use compute; set disksetup /root/setupfiles/compute00X.xml; commit"
+
+#The following will assign a node to the storage role (EXAMPLE: The following will assign the storage001 node as a storage system helping protect it from data loss during provisioning process)
+cmsh -c "device use storage001 setdatanode yes; commit"
+
+#The following will check what image the specific node is using (EXAMPLE the command finds that the system is using the compute image and the compute catagory --> compute (category:compute))
+cmsh -c "device use node001; get softwareimage"
+
+#The following will
+cmsh -c "device use master; fsmounts; add /data/sys001; set device  master:/cm/images/default-image; set mountoptions defaults,ro; set filesystem nfs; commit"
+
+#The following will disable slurm (this will work for all the cluster managers)
+wlm-setup -d -w slurm
+
+#The following will enable sge (this will work for all the cluster managers)
+wlm-setup -s -w sge
+
+#Get log information 
+cmsh -c "device use master ; check -v *"
+
+#Get a list of devices in a cluster 
+cmsh -c "device list"
+
+#Get a list of networks in a cluster 
+cmsh -c "network list"
+
+#Shut off shorewall 
+cmsh -c "device services master; stop shorewall"
+
+#Once the system is configured capture the build-config.xml for recovery if ever needed (this is dependant of the iso that was used at the time of install) 
+service cmd stop; cmd -x myconf.xml; service cmd start
+#lsblk lists information about all available or the specified block devices.  The lsblk command reads the sysfs filesystem to gather information. The command prints all block devices (except RAM disks) in a tree-like format by default.
+lsblk
+
+# IPMI command help
+ipmitool help
+man ipmitool
+
+
+#To run ipmitool commands across all compute nodes simultaneously turning on all identify on (it is always recommended that you try the command on a single node before you push out to all using "pdsh -w <node>> " rather than "pdsh -g" to verify/test.
+
+#All options for group are in /etc/genders on the headnode
+pdsh -g computenode ipmitool chassis identify force
+
+#When running across the network command syntax should be (using identify as example):
+ipmitool -I lan -H <host or ip> -U <user> -P <password>  chassis identify force
+ 
+#--------------------------------------------------------------
+#Setting up your BMC/ILO/Drac (do not run this command between "#---" with pdsh because it will change the IP to all BMC/ILO/Drac to 192.168.1.211)
+
+#Setting LAN IP Address to 192.168.1.211
+ipmitool lan set 1 ipsrc static ; ipmitool lan set 1 ipaddr 192.168.1.211
+#--------------------------------------------------------------
+
+#Setting LAN Subnet Mask to 255.255.255.0
+ipmitool lan set 1 netmask 255.255.255.0
+
+#Setting LAN Default Gateway IP to 192.168.1.254
+ipmitool lan set 1 defgw ipaddr 192.168.1.254
+
+#Setting LAN Default Gateway IP to 182.188.1.254
+ipmitool lan set 1 bakgw ipaddr 182.188.1.254
+
+#Setting LAN Default Gateway MAC to xx:xx:xx:xx:xx:xx
+ipmitool lan set 1 defgw macaddr xx:xx:xx:xx:xx:xx
+
+#Set the BMC/ILO/Drac to boot from DHCP/static
+ipmitool lan set 1 ipsrc <option>       # options = dhcp static
+
+#Enabling BMC-generated ARP responses
+ipmitool lan set 1 arp respond on
+
+#Get the BMC/ILO/Drac config
+ipmitool lan print 1
+
+# To check firmware version
+ipmitool mc info
+
+# To reset the management controller
+ipmitool mc reset <option>"             # option = warm cold
+
+# Show field-replaceable-unit details
+ipmitool fru print
+
+# Show sensor output
+ipmitool sdr list
+ipmitool sdr type list
+ipmitool sdr type Temperature
+ipmitool sdr type Fan
+ipmitool sdr type 'Power Supply'
+
+# commands
+ipmitool chassis  status
+ipmitool chassis  identify [<interval>]   # turn on front panel identify light (default 15s) "force" to turn on until you manualy turn off
+ipmitool chassis  power soft            # initiate a soft-shutdown via acpi
+ipmitool chassis  power cycle           # issue a hard power off, wait 1s, power on
+ipmitool chassis  power off             # issue a hard power off
+ipmitool chassis  power on              # issue a hard power on
+ipmitool chassis  power reset           # issue a hard reset
+
+# Modify boot device for next reboot force_bios, EFI shell, pxe, cdrom, bios
+ipmitool chassis bootdev pxe
+ipmitool  chassis bootdev cdrom
+ipmitool  chassis bootdev bios
+
+ipmitool chassis bootdev disk options=persistent
+
+
+#Activate sol
+ipmitool sol activate
+
+# Logging
+ipmitool sel info
+ipmitool sel list             # Check the hardware log
+ipmitool sel elist                       # Extended list (see manpage)
+ipmitool sel clear             # Clear the Hardware log
+
